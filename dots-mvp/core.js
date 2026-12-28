@@ -81,7 +81,7 @@ function preview(s,host=''){
  const chunks=[],a=[...s.index.values()],selected=a.filter(r=>r.kind==='MCP'&&s.picks.has(r.key)&&!denied(s,r.key)&&!paused(r,host)&&safeId(r.id));
  const calls=mentions(s,host);
  if(calls)chunks.push(calls);
- if(s.prefix.trim())chunks.push(s.prefix.trim().replaceAll('{{level}}',()=>s.level));
+ if(s.prefix.trim())chunks.push(s.prefix.trim().split('{{level}}').join(s.level));
  if(selected.length)chunks.push('本条指定 MCP（按已有授权使用）\n'+selected.map(r=>'- '+reference(r,host)).join('\n'));
  const bans=a.filter(r=>s.blocked.has(r.key)&&safeId(r.id));
  if(bans.length)chunks.push('本条消息禁止调用\n'+bans.map(r=>'- '+r.key+(reference(r,host)!==r.id?'（含 '+reference(r,host)+'）':'')).join('\n'));
