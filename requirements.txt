@@ -1,7 +1,7 @@
 # Source dependencies; no bundled binaries/third-party code.
-PyQt5>=5.15,<6
-PyQtWebEngine>=5.15,<6
-comtypes>=1.4,<2
+PyQt5==5.15.10
+PyQtWebEngine==5.15.6
+comtypes==1.4.17
 psutil>=6,<9
 PyYAML>=6,<7
 ruamel.yaml>=0.18,<0.20
