@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+.venv/
+hosts/host-paths.json
+hosts/manual-items.json
+hosts/manual-items.tmp
+hosts/panel.lock
+hosts/web-storage/
+hosts/web-cache/
+hosts/agentdeck.ico
+hosts/.paths-*
+runtime/var/
+unconfigured-hosts/
+*.log
+*.sqlite*
+*.db
+.env*

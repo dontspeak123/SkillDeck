@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' qrc:; style-src 'self'; connect-src 'none'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>轻栈 · 技栈 SkillDeck</title><link rel="stylesheet" href="style.css">
+<script defer src="catalog.js"></script><script defer src="core.js"></script><script defer src="ui.js"></script><script defer src="forms.js"></script></head>
+<body><main><section class="composer">
+<header class="flex">
+<button id="bind" class="connection" aria-label="确认目标助手"><i></i><span id="conn">待登记</span></button>
+<select id="host" aria-label="选择目标助手"><option value="">跟随</option><option>Codex</option><option>DSH</option><option>T3</option></select>
+<span class="rule"></span>
+<select id="tpl" aria-label="前置模板"></select>
+<select id="level" hidden aria-label="思考等级" title="替换模板中的 {{level}}"></select>
+<span class="grow"></span>
+<button id="drawerBtn" aria-expanded="false" aria-controls="drawer">技能</button>
+<button id="showPreview" aria-expanded="false" aria-controls="preview" title="查看实际发送内容">预览</button>
+<button id="fold" title="收起面板，保留当前草稿" aria-label="收起面板"><svg viewBox="0 0 16 16"><path d="M3 5.5 8 10.5 13 5.5"/></svg></button>
+</header>
+<div class="flex entryLine">
+<textarea id="body" aria-label="任务正文" placeholder="输入需求…" maxlength="64000" rows="2" spellcheck="false"></textarea>
+<button id="send" aria-label="发送" title="Enter 发送，Shift + Enter 换行"><svg viewBox="0 0 16 16"><path d="M8 13V3M3 8l5-5 5 5"/></svg></button>
+</div>
+<div id="hint" role="status"></div>
+</section>
+<section id="preview" hidden><div class="flex"><strong>发送预览</strong><span id="characters"></span><span class="grow"></span><button id="reset" title="清空本条并重新加载模板">重置</button>
+<button id="copy" title="复制完整的组装消息">复制</button><button id="fill" title="只填到当前助手，留给你检查">仅填入</button>
+<button id="collapsePreview">收起</button></div><small id="unverified" hidden></small><pre id="out"></pre></section>
+<div id="drawer" hidden>
+<nav class="tabs flex" id="panes" aria-label="管理面板"><button id="libraryTab" aria-pressed="true" aria-controls="library">技能列表</button><button id="settingsTab" aria-pressed="false" aria-controls="settings">模板与策略</button></nav>
+<section id="library" aria-label="技能与 MCP">
+<div class="flex heading"><div class="tabs flex"><button id="both" aria-pressed="true">全部</button><button id="skill" aria-pressed="false">技能</button><button id="mcp" aria-pressed="false">MCP</button></div><button id="n" title="查看选中项"></button><small id="stats"></small><span class="grow"></span><button id="refresh" title="仅重新加载手动登记">刷新登记</button><button id="manAdd" class="secondary">＋ 手动添加</button></div>
+<div class="flex search"><input id="find" type="search" placeholder="搜索中文名、英文 ID 或用途" aria-label="搜索技能和 MCP"><select id="scope" aria-label="筛选"><option value="">所有状态</option><option value="registered">当前助手已登记</option><option value="paused">当前助手已停用</option><option value="pick">本条指定</option><option value="pin">保留 / 常驻</option><option value="block">已禁用</option><option value="add">手动添加</option><option value="live">有运行记录</option><option value="locked">来源停用</option></select><span class="rule"></span><button id="all" class="link">全选结果</button><button id="none" class="link" title="保留已固定的技能">全关</button><button id="batch" title="批量保留、禁用或解除禁用">批量 ▾</button></div>
+<div class="flex ranking">
+<select id="category" aria-label="按用途分类"><option value="">全部分类</option></select>
+<button id="grouped" aria-pressed="false" title="切换分组或跨分类排序">分组</button>
+<span class="grow"></span>
+<select id="order" aria-label="排序方式"><option value="uses">使用次数</option><option value="last">最近使用</option><option value="modifiedAt">修改时间</option><option value="addedAt">加入时间</option></select>
+<button id="direction" aria-label="排序方向" title="切换排序方向">↓</button>
+</div>
+<div id="list" class="list" aria-label="分类列表"></div>
+<div class="legend"><i class="blue"></i>指定使用<i></i>按需使用<i class="red"></i>面板禁用<span class="grow"></span>点名称查看详情</div>
+</section>
+<aside id="settings">
+<div class="flex heading"><h2>当前模板</h2><span class="grow"></span><button id="newTpl" class="link">新建</button><button id="recommend" title="日常简明模板，MCP 按需唤醒。保留固定和禁用项。" class="secondary">一键优化</button></div>
+
+<label for="prefix">前置提示词</label><div id="mentions" hidden title="随技能开关和目标助手自动更新"></div><textarea id="prefix" placeholder="可留空，{{level}} 代表思考等级" rows="3" spellcheck="false" maxlength="40000"></textarea>
+<div class="flex"><input id="name" placeholder="给模板起个名字" maxlength="64" aria-label="自定义模板名"><button id="save" class="secondary">保存</button></div>
+<div class="flex low"><button id="importDots" class="link">选取 Dots 库</button><button id="importTpl" class="link">导入文件</button><input hidden type="file" id="tplFile" accept=".json,.txt,.md"><span class="grow"></span><button id="delTpl" class="link">删除模板</button></div>
+<hr>
+<div class="flex"><h2>MCP 运行策略</h2><span class="grow"></span><b id="policyHost"></b></div>
+<div id="policySummary"><span>常驻 <b id="keepCount"></b></span><span>按需 <b id="autoCount"></b></span><span>禁用 <b id="denyCount"></b></span></div>
+<div id="verifiedCount" class="sub"></div>
+<div class="flex"><button id="applyPolicy" class="secondary">应用当前策略</button><button id="livePreview">预览工作台联动</button></div>
+<div id="liveStatus" role="status"></div>
+<div id="liveChanges" hidden></div>
+<div class="flex" id="liveActions" hidden><button id="liveApply" disabled>确认应用</button><button id="liveRollback" disabled>回退本次</button></div>
+<details id="help"><summary>开关、保留和禁用有什么区别？</summary><p>打开会把真实 ID 放到本条消息。关闭后可按需使用。固定技能会随模板保留，MCP 常驻要应用到已接管的代理才生效。</p><p>禁用会阻止面板选中，消息也会带上禁止要求。三个助手通过本项目代理接入的 MCP 将拒绝调用。独立的技能和 MCP 请展开详情，在「宿主设置」单独停用。</p><p>工作台联动影响使用同一服务的其他助手。只有预览后再确认才会改动，运行状态按实际心跳显示。</p></details>
+<div class="flex windowTools"><button id="configureHost" title="手动选择目标助手的程序和配置">登记宿主</button><button id="configureWorkbench">登记联动</button><button id="observe">核对状态</button></div><div class="flex windowTools"><button id="dock" title="显示在原输入框上方，双击托盘图标可返回独立面板">贴靠输入框</button><span class="grow"></span><button id="close" class="link" hidden>退出管理器</button></div>
+</aside>
+</div>
+</main><div id="announce" role="status" aria-live="polite"></div>
+<dialog id="manualDlg"><div class="flex"><h2 id="mTitle">手动添加</h2><span class="grow"></span><button id="mClose" aria-label="关闭">×</button></div>
+<div id="mMode" class="sub">选本机文件或粘贴绝对路径。核验只提取目录信息。</div>
+<label for="mKind">来源</label><select id="mKind"><option value="skill">单个技能 · SKILL.md 或独立 Markdown</option><option value="folder">技能文件夹</option><option value="mcp">MCP 配置 · JSON / TOML / YAML</option><option value="program">MCP 程序或脚本</option></select>
+<label for="mPath">文件或文件夹</label><div class="flex"><input id="mPath" placeholder="粘贴路径或点浏览"><button id="mBrowse">浏览</button><button id="mInspect" class="secondary">核验</button></div>
+<div id="mFound"></div>
+<div class="flex"><div class="grow"><label for="mId">真实 ID</label><input id="mId" maxlength="96" placeholder="来源声明的 ID"></div><div class="grow"><label for="mLabel">中文显示名称</label><input id="mLabel" maxlength="100" placeholder="例如 资料 · 本地笔记"></div></div>
+<label for="mDesc">用途与备注</label><textarea id="mDesc" rows="2" maxlength="800"></textarea>
+<div class="flex"><div class="grow"><label for="mGroup">分类</label><input id="mGroup" value="手动添加" list="mGroups" maxlength="80"><datalist id="mGroups"></datalist></div><div class="grow"><label for="mHosts">适用助手</label><select id="mHosts"><option>Codex、DSH、T3</option><option>Codex</option><option>DSH</option><option>T3</option></select></div></div>
+<label for="mLinks">关联项（可选，逗号分开）</label><input id="mLinks" placeholder="如 Skill:local-note, MCP:local-tools">
+<div id="mProgram" hidden><label for="mArgs">启动参数（JSON 数组，禁止填写密钥）</label><input id="mArgs" placeholder='["--stdio"]' autocomplete="off"><label for="mCwd">工作目录（可选）</label><div class="flex"><input id="mCwd"><button id="mBrowseCwd">浏览</button></div></div>
+<p id="mCheck" class="sub" role="status"></p><div class="flex"><button class="primary" id="mSave">保存登记</button><button id="mCancel">取消</button></div></dialog>
+<dialog id="chooseDlg"><div class="flex"><h2 id="chooseTitle"></h2><span class="grow"></span><button id="chooseClose">×</button></div><div id="choices"></div><p id="choiceNote" class="sub"></p></dialog>
+</body></html>

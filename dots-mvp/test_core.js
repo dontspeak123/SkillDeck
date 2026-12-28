@@ -1,0 +1,11 @@
+const test=require('node:test'),assert=require('node:assert/strict'),C=require('./core');require('./catalog');
+const rows=globalThis.ACM_CATALOG.rows,skill='Skill:demo-note',mcp='MCP:demo-service';
+const sample=[{id:'demo-note',kind:'Skill',key:skill,label:'示例笔记',desc:'审核过的本地笔记',group:'学习',hosts:'Codex、DSH、T3',sourceKind:'skill',path:'DUMMY_FILE'},{id:'demo-service',kind:'MCP',key:mcp,label:'示例服务',desc:'本机样例服务',group:'工具',hosts:'Codex、DSH、T3',sourceKind:'program',path:'DUMMY_PROGRAM',args:['fixture-private-value']}];
+const state=()=>{const s=C.create(rows);C.syncManual(s,sample);return s};
+test('public catalog empty, templates do not contain preinstalled tools',()=>{assert.deepEqual(rows,[]);assert(C.builtins.every(p=>p.picks.length===0));assert.equal(C.create(rows).index.size,0)});
+test('only manual records shown and correct categories',()=>{const s=state();assert.equal(s.index.size,2);assert.equal(s.index.get(skill).category,'学习');assert.equal(s.index.get(mcp).category,'工具')});
+test('compose canonical host IDs without local metadata',()=>{const s=state();C.pick(s,skill,true);s.body='sample';const msg=C.preview(s,'Codex');assert(msg.includes('$demo-note'));assert(msg.includes('sample'));assert(!msg.includes('DUMMY')&&!msg.includes('fixture-private-value'));assert(C.preview(s,'DSH').includes('/demo-note'))});
+test('pin disable and re-enable remain guarded',()=>{const s=state();C.pin(s,skill);C.bulk(s,[skill],false);assert(s.picks.has(skill));C.block(s,skill);assert(!s.picks.has(skill));assert(!C.pick(s,skill,true));C.block(s,skill,false);assert(C.pick(s,skill,true))});
+test('runtime policies follow manually registered IDs only',()=>{const s=state();C.setPolicy(s,mcp,'keep');assert.equal(C.policy(s,mcp),'keep');C.block(s,mcp);assert(!C.setPolicy(s,mcp,'keep'));assert.equal(C.policies(s)['demo-service'],'deny')});
+test('template persists without draft',()=>{const s=state();s.body='fixture draft';s.prefix='公开模板';C.pick(s,skill,true);C.saveAs(s,'自定义');const data=C.serialize(s);assert(!JSON.stringify(data).includes(s.body));const a=C.create(rows,data);C.syncManual(a,sample);assert.equal(a.prefix,'公开模板');assert(a.picks.has(skill))});
+test('missing source cannot be selected',()=>{const s=state();C.syncManual(s,[{...sample[0],missing:true}]);assert(!C.pick(s,skill,true));assert(!s.index.has(mcp))});

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="SkillDeck 技栈">
+<rect x="3" y="3" width="122" height="122" rx="29" fill="#112039"/>
+<g fill="none" stroke="#45d3ed" stroke-width="8" stroke-linejoin="round" stroke-linecap="round">
+<path d="M27 42 64 23 101 42 64 61 27 42Z"/><path d="M27 63 64 82 101 63M27 85 64 104 101 85"/>
+</g></svg>
